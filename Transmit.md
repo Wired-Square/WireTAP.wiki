@@ -2,7 +2,7 @@
 
 The Transmit panel allows you to send CAN frames to your network, either as single transmissions or scheduled repeating messages.
 
-<!-- Screenshot: Transmit panel with frame editor -->
+![Transmit panel](images/transmit-screenshot.png)
 
 ## Overview
 
