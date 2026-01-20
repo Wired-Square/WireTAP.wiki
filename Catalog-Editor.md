@@ -2,7 +2,7 @@
 
 The Catalog Editor provides a visual interface for creating and editing signal catalogs used by the Decoder.
 
-![Catalog Editor panel](images/catalog-editor-screenshot.png)
+<img width="967" height="955" alt="catalog-editor-screenshot" src="https://github.com/user-attachments/assets/7cf9f8c1-756e-4528-ae86-710cdc1db35b" />
 
 ## Overview
 
