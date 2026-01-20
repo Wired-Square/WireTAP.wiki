@@ -2,7 +2,7 @@
 
 The Calculator is a binary and hex analysis tool for format conversion, byte order exploration, and signal reverse-engineering.
 
-<!-- Screenshot: Calculator showing hex input with multiple representations -->
+![Calculator panel](images/calculator-screenshot.png)
 
 ## Overview
 
