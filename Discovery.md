@@ -2,7 +2,7 @@
 
 The Discovery panel is your primary tool for capturing and exploring raw CAN or serial data from any connected source.
 
-<!-- Screenshot: Discovery panel showing captured frames -->
+![Discovery panel](images/discovery-screenshot.png)
 
 ## Overview
 
