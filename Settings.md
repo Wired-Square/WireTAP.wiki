@@ -2,7 +2,7 @@
 
 The Settings panel lets you configure CANdor's behaviour, set up IO profiles for your hardware, and manage your catalogs and directories.
 
-<!-- Screenshot: Settings panel overview -->
+<img width="941" height="689" alt="settings-screenshot" src="https://github.com/user-attachments/assets/1a2c2a9c-309f-43b3-afa6-b7d1229b1cf9" />
 
 ## Sections
 
