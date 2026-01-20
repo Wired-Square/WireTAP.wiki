@@ -2,7 +2,7 @@
 
 The Decoder panel transforms raw CAN frames into meaningful signals using TOML-based catalog definitions.
 
-<!-- Screenshot: Decoder panel showing decoded signals -->
+![Decoder panel](images/decoder-screenshot.png)
 
 ## Overview
 
