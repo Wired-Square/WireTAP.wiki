@@ -30,9 +30,12 @@ CANdor helps you capture, decode, and analyse CAN bus data from a variety of har
 |------|-------------|
 | [Discovery](Discovery) | Capture and explore raw CAN/serial frames |
 | [Decoder](Decoder) | Decode signals using catalog definitions |
-| [Catalog Editor](Catalog-Editor) | Create and edit signal catalogs |
 | [Transmit](Transmit) | Send CAN frames to your network |
+| [Query](Query) | Query and replay CAN data from large store databases |
+| [Graph](Graph) | Visualise decoded signals as charts, gauges, and lists |
+| [Catalog Editor](Catalog-Editor) | Create and edit signal catalogs |
 | [Calculator](Calculator) | Binary/hex conversion and analysis tools |
+| [Sessions](Sessions) | Monitor and control active IO sessions |
 | [Settings](Settings) | Configure profiles, directories, and display options |
 
 ### Hardware & Setup
