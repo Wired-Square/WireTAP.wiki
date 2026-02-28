@@ -1,6 +1,6 @@
 # Settings
 
-The Settings panel lets you configure CANdor's behaviour, set up IO profiles for your hardware, and manage your catalogs and directories.
+The Settings panel lets you configure WireTAP's behaviour, set up IO profiles for your hardware, and manage your catalogs and directories.
 
 <img width="941" height="689" alt="settings-screenshot" src="https://github.com/user-attachments/assets/1a2c2a9c-309f-43b3-afa6-b7d1229b1cf9" />
 
@@ -8,7 +8,7 @@ The Settings panel lets you configure CANdor's behaviour, set up IO profiles for
 
 ### Locations
 
-Configure where CANdor stores and reads files:
+Configure where WireTAP stores and reads files:
 
 | Setting | Description |
 |---------|-------------|
@@ -53,7 +53,7 @@ Colors for bit displays:
 
 ### IO Profiles
 
-IO profiles define how CANdor connects to CAN hardware and data sources. Each profile stores the complete configuration for a specific device or connection.
+IO profiles define how WireTAP connects to CAN hardware and data sources. Each profile stores the complete configuration for a specific device or connection.
 
 #### Creating a Profile
 
@@ -139,7 +139,7 @@ For ESP32-RET, M2RET, or CANDue devices connected via USB:
 
 ### GVRET TCP
 
-For remote GVRET servers (e.g., [CANdor Server](CANdor-Server) on Raspberry Pi):
+For remote GVRET servers (e.g., [WireTAP Server](WireTAP-Server) on Raspberry Pi):
 
 | Setting | Description |
 |---------|-------------|
@@ -231,4 +231,4 @@ For replaying data from CSV files:
 
 - [Supported Hardware](Supported-Hardware) - Compatible devices and requirements
 - [CANable Setup](CANable-Setup) - Firmware configuration for CANable devices
-- [CANdor Server](CANdor-Server) - Remote CAN capture setup
+- [WireTAP Server](WireTAP-Server) - Remote CAN capture setup
