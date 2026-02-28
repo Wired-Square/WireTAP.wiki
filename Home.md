@@ -1,10 +1,10 @@
-# CANdor Wiki
+# WireTAP Wiki
 
-CANdor is a desktop application for CAN bus analysis and signal decoding, built with Tauri, React, and TypeScript.
+WireTAP is a desktop application for CAN bus analysis and signal decoding, built with Tauri, React, and TypeScript.
 
-## What is CANdor?
+## What is WireTAP?
 
-CANdor helps you capture, decode, and analyse CAN bus data from a variety of hardware interfaces and data sources. Whether you're reverse-engineering an automotive network, debugging an embedded system, or developing CAN-based protocols, CANdor provides the tools you need.
+WireTAP helps you capture, decode, and analyse CAN bus data from a variety of hardware interfaces and data sources. Whether you're reverse-engineering an automotive network, debugging an embedded system, or developing CAN-based protocols, WireTAP provides the tools you need.
 
 ## Key Features
 
@@ -17,7 +17,7 @@ CANdor helps you capture, decode, and analyse CAN bus data from a variety of har
 
 ## Getting Started
 
-1. [Download and install CANdor](Installation)
+1. [Download and install WireTAP](Installation)
 2. [Set up your hardware](Supported-Hardware)
 3. [Configure your first IO profile](Settings#io-profiles)
 4. [Start capturing frames](Discovery)
@@ -44,7 +44,7 @@ CANdor helps you capture, decode, and analyse CAN bus data from a variety of har
 |------|-------------|
 | [Supported Hardware](Supported-Hardware) | Compatible CAN interfaces and data sources |
 | [CANable Setup](CANable-Setup) | Firmware flashing and configuration for CANable devices |
-| [CANdor Server](CANdor-Server) | Remote CAN capture with Raspberry Pi |
+| [WireTAP Server](WireTAP-Server) | Remote CAN capture with Raspberry Pi |
 
 ### Reference
 
@@ -64,9 +64,9 @@ CANdor helps you capture, decode, and analyse CAN bus data from a variety of har
 ## Getting Help
 
 - Check the [FAQ](FAQ) for common questions
-- Report issues on [GitHub](https://github.com/Wired-Square/CANdor/issues)
+- Report issues on [GitHub](https://github.com/Wired-Square/WireTAP/issues)
 - Join the community discussions
 
 ---
 
-*CANdor is open source software released under the MIT license.*
+*WireTAP is open source software released under the MIT license.*
