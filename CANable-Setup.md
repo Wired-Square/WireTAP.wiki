@@ -10,9 +10,9 @@ CANable is a popular USB-to-CAN adapter available in two versions:
 - **CANable** - Original version with STM32F042
 - **CANable Pro** - Enhanced version with STM32F072, isolated CAN transceiver
 
-Both devices support two firmware options that work with CANdor:
+Both devices support two firmware options that work with WireTAP:
 
-| Firmware | Protocol | CANdor Profile | Platform Support |
+| Firmware | Protocol | WireTAP Profile | Platform Support |
 |----------|----------|----------------|------------------|
 | **SLCAN** | Serial ASCII | slcan | All (Windows, macOS, Linux) |
 | **Candlelight** | gs_usb | gs_usb / SocketCAN | All platforms |
@@ -142,7 +142,7 @@ After flashing SLCAN firmware:
    - macOS: `/dev/tty.usbmodem*`
    - Linux: `/dev/ttyACM0`
 
-2. In CANdor Settings:
+2. In WireTAP Settings:
    - Create an **slcan** profile
    - Select the serial port
    - Choose the CAN bitrate
@@ -165,7 +165,7 @@ The gs_usb driver is built into the Linux kernel:
    sudo ip link set can0 up type can bitrate 500000
    ```
 
-4. In CANdor Settings:
+4. In WireTAP Settings:
    - Create a **SocketCAN** profile
    - Enter the interface name (`can0`)
 
@@ -179,17 +179,17 @@ The gs_usb driver is built into the Linux kernel:
    - Choose WinUSB driver
    - Click "Install Driver"
 
-2. In CANdor Settings:
+2. In WireTAP Settings:
    - Create a **gs_usb** profile
    - Select the device from the dropdown
    - Set the bitrate
 
 ### Candlelight on macOS
 
-CANdor uses nusb for direct USB access on macOS:
+WireTAP uses nusb for direct USB access on macOS:
 
 1. Connect the CANable
-2. In CANdor Settings:
+2. In WireTAP Settings:
    - Create a **gs_usb** profile
    - Select the device
    - Set the bitrate
@@ -221,7 +221,7 @@ ip link show can0
 ip -details link show can0
 ```
 
-### Check in CANdor
+### Check in WireTAP
 
 1. Create an appropriate profile (slcan or gs_usb)
 2. Open Discovery
