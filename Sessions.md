@@ -1,6 +1,6 @@
 # Sessions
 
-The Session Manager provides real-time visualisation and control of all active IO sessions across CANdor.
+The Session Manager provides real-time visualisation and control of all active IO sessions across WireTAP.
 
 ## Overview
 
