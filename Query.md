@@ -75,7 +75,7 @@ Monitor database activity:
 - **Active Sessions** — PID, user, application, state, client IP, and terminate button
 - Auto-refresh interval: manual, 5s, 10s, or 30s
 
-Shows activity from all CANdor instances connected to the same database.
+Shows activity from all WireTAP instances connected to the same database.
 
 ## Bookmarks
 
