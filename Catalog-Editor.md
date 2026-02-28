@@ -2,7 +2,7 @@
 
 The Catalog Editor provides a visual interface for creating and editing signal catalogs used by the Decoder.
 
-<img width="967" height="955" alt="catalog-editor-screenshot" src="https://github.com/user-attachments/assets/7cf9f8c1-756e-4528-ae86-710cdc1db35b" />
+<img width="943" height="755" alt="Screenshot 2026-02-28 at 5 16 55 pm" src="https://github.com/user-attachments/assets/45c317d7-e731-40e3-8ded-7209519d5983" />
 
 ## Overview
 
@@ -82,7 +82,7 @@ For frames with multiplexed content:
 - **Mux Cases** - Different signal layouts based on multiplexor value
 - **Static Signals** - Signals present regardless of mux value
 
-CANdor supports both standard 8-bit multiplexing and 16-bit dynamic multiplexing.
+WireTAP supports both standard 8-bit multiplexing and 16-bit dynamic multiplexing.
 
 ## Creating a Catalog
 
@@ -105,7 +105,7 @@ CANdor supports both standard 8-bit multiplexing and 16-bit dynamic multiplexing
 ### From DBC File
 
 1. Import an existing DBC file
-2. CANdor converts it to TOML format
+2. WireTAP converts it to TOML format
 3. Edit as needed in the Catalog Editor
 
 ## Tree Navigation
@@ -189,7 +189,7 @@ Export to Vector DBC format for use in other tools:
 2. Select **DBC Format**
 3. Choose output location
 
-Note: Some CANdor-specific features may not export to DBC.
+Note: Some WireTAP-specific features may not export to DBC.
 
 ## Tips
 
