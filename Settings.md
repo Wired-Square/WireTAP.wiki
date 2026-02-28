@@ -2,7 +2,7 @@
 
 The Settings panel lets you configure WireTAP's behaviour, set up IO profiles for your hardware, and manage your catalogs and directories.
 
-<img width="941" height="689" alt="settings-screenshot" src="https://github.com/user-attachments/assets/1a2c2a9c-309f-43b3-afa6-b7d1229b1cf9" />
+<img width="899" height="711" alt="Screenshot 2026-02-28 at 5 12 58 pm" src="https://github.com/user-attachments/assets/5824ab01-d184-4519-9194-f5ee2c4fb60c" />
 
 ## Sections
 
