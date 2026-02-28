@@ -1,19 +1,19 @@
-# CANdor Server
+# WireTAP Server
 
-CANdor Server is a GVRET-compatible TCP server that bridges Linux SocketCAN interfaces to TCP clients, enabling remote CAN capture from devices like Raspberry Pi.
+WireTAP Server is a GVRET-compatible TCP server that bridges Linux SocketCAN interfaces to TCP clients, enabling remote CAN capture from devices like Raspberry Pi.
 
 <!-- Screenshot: Raspberry Pi with CAN HAT -->
 
 ## Overview
 
-Deploy CANdor Server on a Raspberry Pi or any Linux system with CAN hardware to:
-- Stream live CAN data to the CANdor desktop app over the network
+Deploy WireTAP Server on a Raspberry Pi or any Linux system with CAN hardware to:
+- Stream live CAN data to the WireTAP desktop app over the network
 - Log frames to PostgreSQL for historical analysis
 - Support multiple CAN interfaces and CAN FD
 
 ## Features
 
-- **GVRET Protocol** - Compatible with SavvyCAN and CANdor
+- **GVRET Protocol** - Compatible with SavvyCAN and WireTAP
 - **Multi-bus Support** - Bridge multiple CAN interfaces simultaneously
 - **PostgreSQL Ingest** - Batch-insert frames for time-series analysis
 - **CAN FD Support** - Handle payloads up to 64 bytes
@@ -40,7 +40,7 @@ Deploy CANdor Server on a Raspberry Pi or any Linux system with CAN hardware to:
 sudo apt update
 sudo apt install -y python3 python3-pip can-utils
 
-# Python packages (in candor-server directory)
+# Python packages (in wiretap-server directory)
 pip3 install -r requirements.txt
 ```
 
@@ -88,11 +88,11 @@ can0  7DF   [8]  02 01 00 00 00 00 00 00
 can0  7E8   [8]  06 41 00 BE 3F A8 13 00
 ```
 
-### 3. Configure candor-server
+### 3. Configure wiretap-server
 
 Copy and edit the config:
 ```bash
-cp candor-server.toml my-config.toml
+cp wiretap-server.toml my-config.toml
 nano my-config.toml
 ```
 
@@ -106,20 +106,20 @@ can_fd = false          # Set true for CAN FD
 
 [postgres]
 enable = false          # Set true for database logging
-dsn = "postgresql://candor:password@localhost:5432/candor"
+dsn = "postgresql://wiretap:password@localhost:5432/wiretap"
 ```
 
 ### 4. Run the Server
 
 ```bash
 # Basic usage
-./candor-server.py -C my-config.toml
+./wiretap-server.py -C my-config.toml
 
 # With console echo for debugging
-./candor-server.py -C my-config.toml --echo
+./wiretap-server.py -C my-config.toml --echo
 
 # Multiple interfaces
-./candor-server.py -C my-config.toml --iface can0,can1
+./wiretap-server.py -C my-config.toml --iface can0,can1
 ```
 
 Press `Ctrl+C` to stop.
@@ -130,11 +130,11 @@ Press `Ctrl+C` to stop.
 
 ```bash
 # Copy service files
-sudo cp candor-server.service /etc/systemd/system/
+sudo cp wiretap-server.service /etc/systemd/system/
 sudo cp can-interface.service /etc/systemd/system/
 
 # Edit to match your setup
-sudo nano /etc/systemd/system/candor-server.service
+sudo nano /etc/systemd/system/wiretap-server.service
 ```
 
 ### 2. Enable Services
@@ -142,21 +142,21 @@ sudo nano /etc/systemd/system/candor-server.service
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable can-interface.service
-sudo systemctl enable candor-server.service
+sudo systemctl enable wiretap-server.service
 sudo systemctl start can-interface.service
-sudo systemctl start candor-server.service
+sudo systemctl start wiretap-server.service
 ```
 
 ### 3. Check Status
 
 ```bash
-sudo systemctl status candor-server.service
-sudo journalctl -u candor-server.service -f
+sudo systemctl status wiretap-server.service
+sudo journalctl -u wiretap-server.service -f
 ```
 
-## Connecting from CANdor Desktop
+## Connecting from WireTAP Desktop
 
-1. Open CANdor Settings
+1. Open WireTAP Settings
 2. Create a new IO Profile:
    - **Type:** GVRET TCP
    - **Host:** Raspberry Pi IP address (e.g., `192.168.1.100`)
@@ -181,15 +181,15 @@ sudo -u postgres psql
 ```
 
 ```sql
-CREATE USER candor WITH PASSWORD 'your-secure-password';
-CREATE DATABASE candor OWNER candor;
+CREATE USER wiretap WITH PASSWORD 'your-secure-password';
+CREATE DATABASE wiretap OWNER wiretap;
 \q
 ```
 
 ### Initialise Schema
 
 ```bash
-sudo -u postgres psql -d candor -f init_schema.sql
+sudo -u postgres psql -d wiretap -f init_schema.sql
 ```
 
 ### Configure Server
@@ -198,7 +198,7 @@ Update config:
 ```toml
 [postgres]
 enable = true
-dsn = "postgresql://candor:your-secure-password@localhost:5432/candor"
+dsn = "postgresql://wiretap:your-secure-password@localhost:5432/wiretap"
 batch_size = 1000
 flush_interval = 0.25
 ```
@@ -224,11 +224,11 @@ Use a high port (2323) or grant capabilities:
 sudo setcap cap_net_bind_service=+ep /usr/bin/python3
 ```
 
-### Connection Refused from CANdor
+### Connection Refused from WireTAP
 
 ```bash
 # Check server status
-sudo systemctl status candor-server.service
+sudo systemctl status wiretap-server.service
 
 # Check port
 sudo ss -tlnp | grep 2323
@@ -240,7 +240,7 @@ sudo ufw allow 2323/tcp
 ## Command Line Reference
 
 ```
-./candor-server.py [-h] [-C CONFIG] [--iface IFACE] [--host HOST]
+./wiretap-server.py [-h] [-C CONFIG] [--iface IFACE] [--host HOST]
                    [--port PORT] [--echo] [--can-fd] [--pg-enable]
                    [--pg-dsn DSN] [--log-level LEVEL]
 ```
