@@ -1,6 +1,6 @@
 # Supported Hardware
 
-CANdor supports a variety of CAN interfaces and data sources across all major platforms.
+WireTAP supports a variety of CAN interfaces and data sources across all major platforms.
 
 ## Live CAN Hardware
 
@@ -39,7 +39,7 @@ Popular USB-to-CAN adapters supporting two firmware options. See [CANable Setup]
 
 ### Other gs_usb Compatible Devices
 
-Any device running candleLight/gs_usb firmware works with CANdor:
+Any device running candleLight/gs_usb firmware works with WireTAP:
 
 | Device | Notes |
 |--------|-------|
@@ -210,15 +210,15 @@ Not all configurations support transmitting frames:
 
 ### For Remote Capture
 
-**Raspberry Pi with CANdor Server**
+**Raspberry Pi with WireTAP Server**
 - Capture from remote locations
 - Multiple CAN interfaces
 - Optional PostgreSQL logging
 
-See [CANdor Server](CANdor-Server) for setup instructions.
+See [WireTAP Server](WireTAP-Server) for setup instructions.
 
 ## See Also
 
 - [CANable Setup](CANable-Setup) - Firmware flashing guide
 - [Settings](Settings#io-profiles) - Creating IO profiles
-- [CANdor Server](CANdor-Server) - Remote capture setup
+- [WireTAP Server](WireTAP-Server) - Remote capture setup
