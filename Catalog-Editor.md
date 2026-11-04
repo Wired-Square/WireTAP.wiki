@@ -1,62 +1,70 @@
 # Catalog Editor
 
-The Catalog Editor provides a visual interface for creating and editing signal catalogs used by the Decoder.
+The Catalog Editor provides a visual interface for creating and editing the signal catalogues used by the Decoder.
 
-<img width="943" height="755" alt="Screenshot 2026-02-28 at 5 16 55 pm" src="https://github.com/user-attachments/assets/45c317d7-e731-40e3-8ded-7209519d5983" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Wired-Square/WireTAP/main/docs/guide/images/catalog-editor-dark.png">
+  <img alt="Catalog Editor in GUI mode" src="https://raw.githubusercontent.com/Wired-Square/WireTAP/main/docs/guide/images/catalog-editor.png">
+</picture>
 
 ## Overview
 
-Signal catalogs are TOML files that define how raw CAN frames are decoded into meaningful signals. The Catalog Editor lets you build these definitions visually or edit the raw TOML directly.
+Signal catalogues are TOML files that define how raw CAN, serial and Modbus frames are decoded into meaningful signals. The Catalog Editor lets you build these definitions visually or edit the raw TOML directly. Edits keep the file's comments and formatting.
 
 ## Editing Modes
 
-### UI Mode
+### GUI Mode
 
 A tree-based visual editor with:
-- Hierarchical navigation (Catalog → Frames → Signals → Mux Cases)
-- Form-based editing for each element
-- Drag-and-drop reordering
-- Real-time validation
+- Hierarchical navigation (Metadata → Frames → Signals → Mux Cases)
+- A detail view and edit dialogs for each element
+- Byte and bit layout previews for frames, mux cases and signals
+- A search box above the tree
 
 ### Text Mode
 
 Raw TOML editing with:
-- Syntax highlighting
-- Error indicators
+- Line numbers
+- **Edit** and **Diff** views; Diff shows the changes since the last save
+- Find (Cmd/Ctrl+F)
 - Full control over the file format
-- Find and replace functionality
 
-Toggle between modes using the **UI/Text** switch in the toolbar.
+Toggle between modes with **Switch to Text Mode** / **Switch to GUI Mode** in the toolbar.
 
-## Catalog Structure
+## Catalogue Structure
 
 ### Metadata
 
-Top-level catalog information:
-- **Name** - Display name for the catalog
-- **Version** - Semantic version (e.g., 1.0.0)
-- **Author** - Creator name
-- **Organisation** - Company or project name
-- **Description** - Purpose and scope of the catalog
+Top-level catalogue information, edited with **Catalog configuration** (the gear button):
+- **Name** - Display name for the catalogue
+- **Version** - A whole number, counting the catalogue's revisions (the push dialog offers to bump it)
+
+The same dialog holds each protocol's settings: default byte order and interval, CAN's frame ID mask and header fields, serial encoding and checksum, and Modbus device address, register base and word order.
 
 ### Protocols
 
-Each catalog can define frames for multiple protocols:
+Each catalogue can define frames for several protocols:
 
 | Protocol | Use Case |
 |----------|----------|
-| **CAN** | Standard CAN bus communication |
-| **Serial** | Serial protocols with custom framing |
-| **Modbus** | Modbus RTU devices |
+| **CAN** | CAN and CAN FD bus communication |
+| **Serial** | Serial protocols framed by SLIP, a delimiter or Modbus RTU |
+| **Modbus** | Modbus registers read from one or more slaves |
+
+### Nodes
+
+Nodes name the devices on the bus. A CAN frame can name its transmitting node; a Modbus register belongs to a slave node, which holds its device address.
 
 ### Frames
 
 Frame definitions include:
-- **ID** - Frame identifier (hex for CAN)
-- **Name** - Human-readable name
-- **Description** - Purpose of this message
-- **Length** - Data length in bytes
+- **ID** - Frame identifier (hex or decimal for CAN; a name for serial and Modbus frames)
+- **Length** - Data length in bytes (in registers for Modbus)
+- **Transmitter** - The node that sends it
 - **Interval** - Expected transmission interval (ms)
+- **Extended ID** and **CAN FD** - For CAN frames, inherited from the CAN defaults unless set
+- **Copy From** / **Mirror Of** - Inherit metadata, or all signals, from another frame
+- **Notes** - Purpose of this message
 - **Signals** - List of signals within the frame
 
 ### Signals
@@ -67,82 +75,100 @@ Signal definitions include:
 |----------|-------------|
 | **Name** | Signal identifier |
 | **Start Bit** | Position in the frame (0-indexed) |
-| **Length** | Size in bits |
-| **Byte Order** | Big-endian or Little-endian |
-| **Scale** | Multiplier for raw value |
+| **Bit Length** | Size in bits |
+| **Byte Order** | Big-endian or Little-endian, or inherited from the defaults |
+| **Signed** | Whether the raw value is signed |
+| **Format** | Number, Enum, UTF-8, ASCII, Hex or Unix Time |
+| **Factor** | Multiplier for raw value |
 | **Offset** | Added after scaling |
-| **Min/Max** | Valid range for the physical value |
 | **Unit** | Physical unit (e.g., "km/h", "°C") |
-| **Values** | Enumerated value mappings |
+| **Confidence** | None, Low, Medium or High: how sure you are of the definition |
+| **Enum Values** | Enumerated value mappings |
+| **Notes** | Free text |
+
+`min`, `max` and `precision` (fixed decimal places) can be set in Text Mode.
 
 ### Multiplexing
 
 For frames with multiplexed content:
-- **Multiplexor Signal** - The signal that determines the mux case
-- **Mux Cases** - Different signal layouts based on multiplexor value
-- **Static Signals** - Signals present regardless of mux value
+- **Mux** - The selector bits that choose the case, at any position and width
+- **Mux Cases** - Different signal layouts based on the selector value; a case can match one value, a range or a list
+- **Default Case** - Used when no case matches
+- **Nested Mux** - A case can hold its own mux
+- Signals outside the mux are present regardless of the selector value
 
-WireTAP supports both standard 8-bit multiplexing and 16-bit dynamic multiplexing.
+### Checksums
 
-## Creating a Catalog
+A frame can carry checksums, each with an algorithm, position and calculation range. The Decoder reports whether each one matches.
+
+## Creating a Catalogue
+
+Open the catalogue picker from the toolbar button showing the catalogue's name.
 
 ### From Scratch
 
-1. Click **New Catalog** in the toolbar
-2. Enter metadata (name, version, etc.)
-3. Add a protocol section (CAN, Serial, or Modbus)
-4. Add frames under the protocol
+1. Click **New** in the picker
+2. Choose the protocol type and enter the name, version and defaults
+3. Click **Create Catalog**
+4. Add frames with **Add new frame** in the tree
 5. Add signals to each frame
-6. Save the catalog
+6. Save the catalogue
 
 ### From Existing Data
 
 1. Capture frames in [Discovery](Discovery)
-2. Export frame IDs to create a template
-3. Open in Catalog Editor
+2. Use **Save frames to decoder** (or **Save bytes to decoder** for serial)
+3. Open the saved catalogue in the Catalog Editor
 4. Add signal definitions based on analysis
 
-### From DBC File
+From the Decoder, right-click a frame and choose **Edit in Catalog** to jump to it here.
 
-1. Import an existing DBC file
-2. WireTAP converts it to TOML format
+### From a DBC or TOML File
+
+1. Click **Import** in the picker and choose a `.dbc` or `.toml` file
+2. A DBC file is converted to TOML on import
 3. Edit as needed in the Catalog Editor
+
+### From a Repository
+
+Click **Repository** in the picker to browse catalogues shared in a Git repository and import them. See [Sharing Catalogues](#sharing-catalogues).
 
 ## Tree Navigation
 
 The left panel shows a hierarchical tree:
 
 ```
-📄 My Catalog
-├── 📋 Metadata
-├── 🚗 CAN
-│   ├── 📨 Engine (0x100)
-│   │   ├── 📊 RPM
-│   │   ├── 📊 Coolant_Temp
-│   │   └── 📊 Throttle_Position
-│   └── 📨 Transmission (0x200)
-│       └── 📊 Gear
-└── 📟 Serial
-    └── 📨 Sensor_Data
+meta
+frame
+├── can
+│   ├── 0x100
+│   │   ├── RPM
+│   │   ├── Coolant_Temp
+│   │   └── Throttle_Position
+│   └── 0x200
+│       └── Gear
+└── serial
+    └── sensor_data
+node
+└── ECU
 ```
 
-Click any node to edit it in the right panel.
+Click any node to view it in the right panel. **Tree**, **Frames** and **Nodes** switch the tree's view, and the protocol buttons show only one protocol's frames.
 
 ## Frame Editor
 
 When a frame is selected:
 
 ### Basic Properties
-- ID, Name, Description
-- Data length
-- Expected interval
+- ID, length, transmitter, interval and notes
+- Extended ID and CAN FD (CAN), register type and slave (Modbus)
+- A byte layout of every signal, selector and checksum
 
 ### Default Settings
-- Default byte order for signals
-- Default endianness
+- Byte order, interval, extended ID and CAN FD are inherited from the protocol configuration unless the frame sets them
 
-### Header Fields (Serial/Modbus)
-- Protocol-specific header definitions
+### Header Fields (CAN/Serial)
+- Fields such as a frame ID or source address, set in the protocol configuration
 - Checksum configuration
 
 ## Signal Editor
@@ -150,21 +176,26 @@ When a frame is selected:
 When a signal is selected:
 
 ### Position
-- Start bit and length
-- Byte order visualization
+- Start bit and bit length
+- Bit Preview of where it sits in the frame
 
 ### Scaling
-- Scale factor and offset
-- Formula: `physical = (raw × scale) + offset`
+- Factor and offset
+- Formula: `physical = (raw × factor) + offset`
 
-### Range
-- Minimum and maximum values
+### Unit
 - Unit string
 
 ### Enumerated Values
-For signals with discrete states:
+For signals with discrete states, set **Format** to Enum and edit the values. In TOML they follow the signal:
 ```toml
-[values]
+[[frame.can."0x100".signals]]
+name = "State"
+start_bit = 0
+bit_length = 8
+format = "enum"
+
+[frame.can."0x100".signals.enum]
 0 = "Off"
 1 = "On"
 2 = "Error"
@@ -172,46 +203,49 @@ For signals with discrete states:
 
 ## Validation
 
-The editor validates catalogs in real-time:
-- Signal positions don't overlap
-- Start bit + length fits within frame
-- Required fields are present
-- TOML syntax is correct
-
-Errors appear as red indicators in the tree and error messages in the status bar.
+Click **Validate catalog** in the toolbar to check the catalogue. The button turns green when it is valid and red when it is not; click it then to see each error and the field it belongs to. A catalogue in an older format is upgraded on load, with a banner to review the changes before you save.
 
 ## Export Options
 
-### DBC Export
+Click **Export catalog** in the toolbar and choose a format:
 
-Export to Vector DBC format for use in other tools:
-1. Click **Export** in the toolbar
-2. Select **DBC Format**
-3. Choose output location
+| Format | Use |
+|--------|-----|
+| **TOML Catalog** | The native WireTAP format |
+| **DBC File** | Vector DBC for other tools, with extended or flattened multiplexing |
+| **HTML Report** | For screen or for print |
+| **Markdown Report** | For documentation tools |
+| **Text Report** | Plain text |
 
-Note: Some WireTAP-specific features may not export to DBC.
+Note: Serial and Modbus frames, and some WireTAP-specific features, do not export to DBC.
+
+## Sharing Catalogues
+
+Catalogues can be shared through Git repositories:
+- **Repository** in the picker browses a repository and imports catalogues from it
+- **Publish to Git** in the toolbar pushes the saved catalogue to one of your repositories, optionally on a branch with a pull request; save your changes first
+- When a tracked catalogue has changed upstream, a toolbar button lets you review the update before replacing your copy
+
+Publishing needs a GitHub account connected in [Settings](Settings#catalogs); importing from a public repository does not.
 
 ## Tips
 
-- Use the **Duplicate** function to create similar frames quickly
-- The Preview pane shows how a frame will decode with sample data
-- Toggle to Text Mode to copy/paste sections between catalogs
+- Toggle to Text Mode to copy and paste sections between catalogues
+- Check the **Diff** view before saving a large edit
 - Use consistent naming conventions for signals (e.g., `ECU_SignalName`)
-- Add descriptions to help future users understand each signal
+- Add notes to help future users understand each signal
+- Set a signal's confidence to show how sure you are of it; the Decoder colours values by it
 
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
 |----------|--------|
-| Ctrl+S | Save catalog |
-| Ctrl+F | Find in text mode |
-| Ctrl+D | Duplicate selected item |
-| Delete | Remove selected item |
-| Ctrl+Z | Undo |
-| Ctrl+Y | Redo |
+| Cmd/Ctrl+F | Find (Text Mode) or focus the tree search (GUI Mode) |
+| Edit → Undo / Redo | Undo or redo typing in a text field |
+
+Saving has no shortcut; use the **Save** button, which turns red while there are unsaved changes.
 
 ## See Also
 
-- [Decoder](Decoder) - Use catalogs to decode frames
-- [Catalog Format](Catalog-Format) - TOML specification reference
-- [Discovery](Discovery) - Capture frames to analyze
+- [Decoder](Decoder) - Use catalogues to decode frames
+- [Discovery](Discovery) - Capture frames to analyse

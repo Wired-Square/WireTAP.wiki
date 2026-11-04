@@ -1,72 +1,78 @@
-# WireTAP Wiki
+> This wiki mirrors [`docs/guide`](https://github.com/Wired-Square/WireTAP/tree/main/docs/guide) in the repository. Edit the guide there; changes here are overwritten.
 
-WireTAP is a desktop application for CAN bus analysis and signal decoding, built with Tauri, React, and TypeScript.
+# WireTAP User Guide
+
+WireTAP is a desktop application for reverse engineering frame-based protocols
+such as CAN, CAN FD, Modbus and serial. It captures and decodes traffic from
+many hardware interfaces and data sources.
 
 ## What is WireTAP?
 
-WireTAP helps you capture, decode, and analyse CAN bus data from a variety of hardware interfaces and data sources. Whether you're reverse-engineering an automotive network, debugging an embedded system, or developing CAN-based protocols, WireTAP provides the tools you need.
+You can use WireTAP to reverse engineer an automotive network, debug an
+embedded system or develop a CAN-based protocol. It captures traffic, decodes
+it against a catalogue of frames and signals, and helps you work out what the
+bytes mean.
 
-## Key Features
+## Key features
 
-- **Multi-source data capture** - Connect to live CAN hardware or replay historical data from databases and files
-- **Signal decoding** - Define frame and signal catalogs in TOML format and decode raw CAN data in real-time
-- **Visual catalog editing** - Create and edit signal catalogs with a tree-based UI or raw TOML editing
-- **Frame transmission** - Send individual frames or schedule repeating transmissions
-- **Analysis tools** - Identify changing bits, analyse message timing, and discover frame patterns
-- **Cross-platform** - Runs on Windows, macOS, and Linux
+- **Multi-source capture**: live CAN hardware, a WireTAP backend's archive,
+  CSV files, or an in-memory buffer
+- **Signal decoding**: decode frames live against TOML catalogues, which can
+  be imported from DBC
+- **Catalogue editing**: a tree editor, with raw TOML editing beside it
+- **Frame transmission**: send single frames, schedule repeats, or replay
+  captured traffic with its original timing
+- **Analysis tools**: find changing bits, measure message timing and discover
+  frame patterns
+- **Cross-platform**: Windows, macOS and Linux
 
-## Getting Started
+## Getting started
 
 1. [Download and install WireTAP](Installation)
 2. [Set up your hardware](Supported-Hardware)
 3. [Configure your first IO profile](Settings#io-profiles)
 4. [Start capturing frames](Discovery)
 
-## Wiki Contents
+## Contents
 
-### Apps & Features
+### Apps
 
 | Page | Description |
 |------|-------------|
-| [Discovery](Discovery) | Capture and explore raw CAN/serial frames |
-| [Decoder](Decoder) | Decode signals using catalog definitions |
+| [Discovery](Discovery) | Capture and explore raw CAN and serial frames |
+| [Decoder](Decoder) | Decode signals using catalogue definitions |
 | [Transmit](Transmit) | Send CAN frames to your network |
-| [Query](Query) | Query and replay CAN data from large store databases |
-| [Graph](Graph) | Visualise decoded signals as charts, gauges, and lists |
-| [Catalog Editor](Catalog-Editor) | Create and edit signal catalogs |
-| [Calculator](Calculator) | Binary/hex conversion and analysis tools |
+| [Dashboard](Dashboard) | Show decoded signals as charts, gauges and lists |
+| [Query](Query) | Query and replay archived traffic from a WireTAP backend |
+| [Catalog Editor](Catalog-Editor) | Create and edit signal catalogues |
+| [Calculator](Calculator) | Binary and hex conversion and analysis tools |
 | [Sessions](Sessions) | Monitor and control active IO sessions |
-| [Settings](Settings) | Configure profiles, directories, and display options |
+| [Settings](Settings) | Configure profiles, directories and display options |
 
-### Hardware & Setup
+Events, Test Pattern, Rules and Serial have no pages yet.
+
+### Hardware and setup
 
 | Page | Description |
 |------|-------------|
 | [Supported Hardware](Supported-Hardware) | Compatible CAN interfaces and data sources |
 | [CANable Setup](CANable-Setup) | Firmware flashing and configuration for CANable devices |
-| [WireTAP Server](WireTAP-Server) | Remote CAN capture with Raspberry Pi |
+| [WireTAP Server](WireTAP-Server) | Remote capture and the backend archive |
 
-### Reference
+## Supported platforms
 
-| Page | Description |
-|------|-------------|
-| [Catalog Format](Catalog-Format) | TOML catalog specification and examples |
-| [Keyboard Shortcuts](Keyboard-Shortcuts) | Quick reference for keyboard navigation |
-
-## Supported Platforms
-
-| Platform | Status |
+| Platform | Builds |
 |----------|--------|
-| Windows 10/11 | Supported |
-| macOS 12+ | Supported |
-| Linux (Ubuntu 22.04+) | Supported |
+| Windows 10/11 | x64 |
+| macOS 13+ | Apple silicon and Intel |
+| Linux (Ubuntu 22.04+) | x64 and arm64 |
 
-## Getting Help
+## Getting help
 
-- Check the [FAQ](FAQ) for common questions
-- Report issues on [GitHub](https://github.com/Wired-Square/WireTAP/issues)
-- Join the community discussions
+Report problems and ask questions on
+[GitHub Issues](https://github.com/Wired-Square/WireTAP/issues). If you'd like
+to contribute, see [CONTRIBUTING.md](https://github.com/Wired-Square/WireTAP/blob/main/CONTRIBUTING.md).
 
 ---
 
-*WireTAP is open source software released under the MIT license.*
+*WireTAP is open-source software, released under the MIT licence.*

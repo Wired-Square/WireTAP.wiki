@@ -14,7 +14,7 @@ WireTAP supports a variety of CAN interfaces and data sources across all major p
 
 **GVRET** (Generalized Vehicle Reverse Engineering Tool) is a protocol developed for the SavvyCAN project. These devices connect via USB serial or can be accessed remotely over TCP.
 
-**Setup:** Create a **GVRET USB** or **GVRET TCP** profile in Settings.
+**Setup:** Create a **GVRET USB (Serial)** or **GVRET TCP** profile in Settings. GVRET TCP defaults to port 23.
 
 **Links:**
 - ESP32-RET: https://github.com/collin80/ESP32RET
@@ -29,13 +29,13 @@ WireTAP supports a variety of CAN interfaces and data sources across all major p
 | CANable Pro | SLCAN | slcan | All | Yes |
 | CANable Pro | Candlelight | gs_usb | All | Yes |
 
-Popular USB-to-CAN adapters supporting two firmware options. See [CANable Setup](CANable-Setup) for detailed flashing instructions.
+Popular USB-to-CAN adapters supporting two firmware options. gs_usb is the recommended one: it is faster, has hardware timestamps and needs no serial port settings. For flashing, [Elmue's CANable 2.5 firmware](https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight) is recommended; it is maintained and offers both slcan and candleLight modes, whereas upstream candleLight is no longer actively developed. See [CANable Setup](CANable-Setup) for detailed flashing instructions.
 
-**Setup:** Create an **slcan** or **gs_usb** profile depending on firmware.
+**Setup:** Create an **slcan** or **gs_usb** profile depending on firmware (on Linux, a **SocketCAN** profile for gs_usb).
 
 **Links:**
 - CANable: https://canable.io/
-- Firmware: https://github.com/normaldotcom/candleLight_fw
+- Firmware: https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight
 
 ### Other gs_usb Compatible Devices
 
@@ -55,7 +55,7 @@ Any device running candleLight/gs_usb firmware works with WireTAP:
 | Interface Type | Examples |
 |----------------|----------|
 | Native CAN | Built-in CAN controllers |
-| USB-CAN | gs_usb devices, PEAK-USB |
+| USB-CAN | gs_usb devices, PEAK-USB (kernel driver) |
 | Virtual CAN | vcan0 for testing |
 | CAN-over-network | slcand, cannelloni |
 
@@ -71,60 +71,72 @@ sudo modprobe can_raw
 sudo ip link set can0 up type can bitrate 500000
 ```
 
-**Setup:** Create a **SocketCAN** profile with the interface name.
+**Setup:** Create a **SocketCAN** profile with the interface name (default `can0`). Leave the bitrate empty to use the interface as the system configured it, or set one and WireTAP configures the interface when the session starts, asking for your password.
+
+PEAK adapters are not supported directly by the app on Windows or macOS; on Linux they work through SocketCAN. (`wiretap-can-cli`, which ships with WireTAP, can drive a PEAK PCAN-USB on Windows and macOS.)
 
 ### Serial Devices
 
 Generic serial ports for custom protocols:
 
-| Protocol | Use Case |
+| Framing | Use Case |
 |----------|----------|
-| Raw | Unframed serial data |
+| None (Raw) | Unframed serial data |
 | SLIP | RFC 1055 framing |
 | Modbus RTU | Industrial devices |
 | Delimiter | Custom framing |
 
-**Setup:** Create a **Serial** profile with port, baud rate, and framing settings.
+**Setup:** Create a **Serial Port** profile with port and baud rate (default 115200, 8N1). Framing is chosen per session in the data source picker.
+
+### Other Live Sources
+
+| Source | Profile | Notes |
+|--------|---------|-------|
+| FrameLink devices | **FrameLink** | Wired Square devices streaming CAN and RS-485 over TCP (default port 120). Supports transmit |
+| Modbus TCP | **Modbus TCP** | Polls registers from a Modbus TCP device (default port 502, unit 1) |
+| Virtual Adapter | **Virtual Adapter (Testing)** | Generates CAN, CAN FD, Modbus or serial traffic for testing without hardware; loopback echoes transmitted frames |
 
 ## Data Sources (Replay/Historical)
 
-### PostgreSQL Database
+### WireTAP Backend
 
-Replay CAN data stored in a PostgreSQL database:
-- Time-range queries
+Replay and query CAN (or Modbus RTU) data archived by a WireTAP backend gateway:
+- Time-range playback over the gateway's HTTP API
 - Speed-controlled playback
-- Server-side filtering
+- Queries run on the gateway (see [Query](Query))
 
-**Requirements:** PostgreSQL server with frame data in a compatible schema.
+WireTAP doesn't connect to the database itself: the gateway owns it, and the app authenticates with an API key. Older PostgreSQL profiles are removed on upgrade.
 
-**Setup:** Create a **PostgreSQL** profile with connection details and query.
+**Requirements:** A WireTAP backend gateway and an API key with the `read` role. See [WireTAP Server](WireTAP-Server).
 
-### CSV Files
+**Setup:** Create a **WireTAP Backend** profile with the backend URL (default `http://localhost:8423`), API key and capture database (default `wiretap`).
 
-Import and replay frames from CSV files:
-- Standard CSV format
-- Configurable column mapping
-- Timestamp-based playback
+### CSV and candump Files
 
-**Setup:** Create a **CSV** profile with file path and column configuration.
+Import frames from files:
+- GVRET/SavvyCAN CSV, with column mapping for other layouts
+- Linux can-utils candump logs
+- Several files at once, with sequence-gap reporting
+
+**Setup:** No profile needed. In the data source picker, choose **CSV, CAN Dump** → **Import from file**.
 
 ### MQTT
 
 Subscribe to CAN frames published via MQTT:
-- Broker connection
+- Broker connection (default `localhost:1883`)
 - Topic subscriptions
-- JSON or binary payloads
+- JSON or SavvyCAN-format messages, including CAN FD
 
 **Setup:** Create an **MQTT** profile with broker details and topic patterns.
 
-### Buffer (In-Memory)
+### Captures
 
-Replay frames captured during the current session:
-- Automatic after streaming stops
+Every session records what it receives into a capture:
+- Kept after the session stops, for replay, export and analysis
 - Speed control and scrubbing
-- No configuration needed
+- Pin a capture to keep it across restarts, or send it to a WireTAP backend
 
-The buffer is managed automatically by Discovery and Decoder.
+Captures are listed on the **Captures** tab of the data source picker. See [Sessions](Sessions).
 
 ## Platform Compatibility Matrix
 
@@ -135,9 +147,12 @@ The buffer is managed automatically by Discovery and Decoder.
 | slcan | ✅ | ✅ | ✅ |
 | gs_usb (native) | ✅ | ✅ | ❌* |
 | SocketCAN | ❌ | ❌ | ✅ |
+| FrameLink | ✅ | ✅ | ✅ |
 | Serial | ✅ | ✅ | ✅ |
-| PostgreSQL | ✅ | ✅ | ✅ |
-| CSV | ✅ | ✅ | ✅ |
+| Modbus TCP | ✅ | ✅ | ✅ |
+| Virtual Adapter | ✅ | ✅ | ✅ |
+| WireTAP Backend | ✅ | ✅ | ✅ |
+| CSV / candump import | ✅ | ✅ | ✅ |
 | MQTT | ✅ | ✅ | ✅ |
 
 *On Linux, gs_usb devices use SocketCAN instead.
@@ -155,7 +170,7 @@ The buffer is managed automatically by Discovery and Decoder.
 | 125 Kbps | ✅ | ✅ | ✅ |
 | 250 Kbps | ✅ | ✅ | ✅ |
 | 500 Kbps | ✅ | ✅ | ✅ |
-| 800 Kbps | ❌ | ✅ | ✅ |
+| 750 Kbps | ✅ | ✅ | ✅ |
 | 1 Mbps | ✅ | ✅ | ✅ |
 
 ### CAN FD
@@ -164,6 +179,10 @@ CAN FD (Flexible Data-rate) is supported on:
 - SocketCAN interfaces with FD-capable hardware
 - GVRET devices with FD support
 - gs_usb devices with FD firmware
+- slcan devices running Elmue's CANable firmware with CAN FD
+- FrameLink devices with CAN FD interfaces
+
+Data-phase bitrates run from 1 to 8 Mbit/s (500 kbit/s to 8 Mbit/s on slcan).
 
 CAN FD allows:
 - Data payloads up to 64 bytes
@@ -179,11 +198,18 @@ Not all configurations support transmitting frames:
 | GVRET USB/TCP | ✅ |
 | slcan (normal mode) | ✅ |
 | slcan (silent mode) | ❌ |
-| gs_usb | ✅ |
+| gs_usb (normal mode) | ✅ |
+| gs_usb (listen-only mode) | ❌ |
 | SocketCAN | ✅ |
-| PostgreSQL | ❌ |
-| CSV | ❌ |
+| FrameLink | ✅ |
+| Serial Port | ✅ (raw bytes) |
+| Virtual Adapter | ✅ |
+| Modbus TCP | ❌ |
+| WireTAP Backend | ❌ |
+| CSV / candump import | ❌ |
 | MQTT | ❌ |
+
+New slcan and gs_usb profiles start in silent / listen-only mode, the safe choice on a vehicle bus; turn it off in the profile to transmit.
 
 ## Recommended Hardware
 
@@ -191,15 +217,16 @@ Not all configurations support transmitting frames:
 
 **CANable Pro with SLCAN firmware**
 - Works on all platforms out of the box
-- No driver installation needed
+- Simple serial interface
 - Affordable and widely available
 
 ### For Professional Use
 
-**CANable Pro with Candlelight firmware**
+**CANable Pro with candleLight (gs_usb) firmware**
 - Higher performance
 - Hardware timestamps
 - Better error handling
+- No serial port or baud rate to configure
 
 ### For Linux Users
 
@@ -213,7 +240,7 @@ Not all configurations support transmitting frames:
 **Raspberry Pi with WireTAP Server**
 - Capture from remote locations
 - Multiple CAN interfaces
-- Optional PostgreSQL logging
+- Optional archiving to a WireTAP backend gateway, for later replay and queries
 
 See [WireTAP Server](WireTAP-Server) for setup instructions.
 

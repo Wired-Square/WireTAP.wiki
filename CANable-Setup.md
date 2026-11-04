@@ -1,6 +1,6 @@
 # CANable Setup
 
-This guide covers setting up CANable and CANable Pro devices with both SLCAN and Candlelight (gs_usb) firmwares.
+This guide covers setting up CANable and CANable Pro devices with both SLCAN and candleLight (gs_usb) firmwares.
 
 <!-- Screenshot: CANable device -->
 
@@ -15,7 +15,9 @@ Both devices support two firmware options that work with WireTAP:
 | Firmware | Protocol | WireTAP Profile | Platform Support |
 |----------|----------|----------------|------------------|
 | **SLCAN** | Serial ASCII | slcan | All (Windows, macOS, Linux) |
-| **Candlelight** | gs_usb | gs_usb / SocketCAN | All platforms |
+| **candleLight** | gs_usb | gs_usb (Windows, macOS) / SocketCAN (Linux) | All platforms |
+
+gs_usb (candleLight) is the recommended firmware.
 
 ## Choosing a Firmware
 
@@ -33,39 +35,39 @@ Both devices support two firmware options that work with WireTAP:
 
 **Best for:** Quick setup, cross-platform use, lower-speed buses
 
-### Candlelight (gs_usb) Firmware
+CAN FD over slcan needs Elmue's CANable firmware, which adds the data-phase bitrate commands.
+
+### candleLight (gs_usb) Firmware
 
 **Pros:**
 - Higher throughput (binary protocol)
 - Hardware timestamps
 - Full error frame support
+- No serial port, baud rate or COM port to configure
 - Native SocketCAN support on Linux
 
 **Cons:**
-- May require driver installation on Windows
-- Slightly more complex setup
+- On Windows the WinUSB driver normally installs itself, but occasionally needs installing by hand
 
 **Best for:** High-speed capture, Linux integration, professional use
 
 ## Firmware Sources
 
-### Official Firmware
+### Recommended: Elmue's CANable 2.5 Firmware
 
-The official candleLight firmware is maintained at:
-- **Repository:** https://github.com/normaldotcom/candleLight_fw
-- **Releases:** Pre-built binaries available in GitHub Releases
+Elmue's firmware is maintained and supports both slcan and candleLight (gs_usb) modes:
+- **Repository:** https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight
+- **Firmware updater (Windows):** https://www.netcult.ch/elmue/CANable%20Firmware%20Update/
 
-This is the recommended source for Candlelight firmware.
-
-### Alternative Firmware (Elmue Fork)
-
-An alternative firmware with additional features and a Windows flashing tool:
-- **Website:** https://www.netcult.ch/elmue/CANable%20Firmware%20Update/
-
-This fork includes:
+It includes:
 - Windows GUI flashing tool
-- Combined SLCAN + Candlelight bootloader
+- Both slcan and candleLight modes
+- CAN FD over slcan
 - Additional configuration options
+
+### Upstream candleLight
+
+The original candleLight firmware is at https://github.com/normaldotcom/candleLight_fw, with pre-built binaries in its GitHub Releases. It is no longer actively developed, so prefer Elmue's firmware.
 
 ## Flashing Firmware
 
@@ -103,7 +105,19 @@ The CANable enters DFU (Device Firmware Update) mode when the BOOT jumper is set
    - Remove the BOOT jumper
    - Reconnect
 
-### Method 2: Elmue Windows Tool
+### Method 2: WireTAP's Serial App
+
+WireTAP can write a firmware image to a CANable in DFU mode itself, on any platform:
+
+1. Put the CANable in DFU mode (BOOT jumper set, then connect USB)
+2. Open the **Serial** app and go to its **Flash** tab
+3. Click **Choose DFU device** and pick the STM32 bootloader (`0x0483:0xdf11`)
+4. Choose the firmware file (`.bin`, `.dfu` or `.hex`); the address defaults to `0x08000000`
+5. Flash, then remove the BOOT jumper and reconnect
+
+WireTAP doesn't switch a running CANable into DFU mode for you; set the BOOT jumper first.
+
+### Method 3: Elmue Windows Tool
 
 For Windows users who prefer a GUI:
 
@@ -114,22 +128,6 @@ For Windows users who prefer a GUI:
 5. Select firmware type (SLCAN or Candlelight)
 6. Click Flash
 7. Remove BOOT jumper and reconnect
-
-### Method 3: canable-updater (Linux)
-
-A dedicated command-line tool for CANable:
-
-```bash
-# Clone the updater
-git clone https://github.com/normaldotcom/canable-fw.git
-cd canable-fw
-
-# Flash candlelight
-./canable-updater -f candlelight.bin
-
-# Flash slcan
-./canable-updater -f slcan.bin
-```
 
 ## Post-Flash Setup
 
@@ -144,8 +142,9 @@ After flashing SLCAN firmware:
 
 2. In WireTAP Settings:
    - Create an **slcan** profile
-   - Select the serial port
+   - Select the serial port; WireTAP checks the device and shows its firmware version
    - Choose the CAN bitrate
+   - Silent mode is on by default (no ACK, no transmit); turn it off to transmit
 
 3. No additional setup required
 
@@ -168,10 +167,11 @@ The gs_usb driver is built into the Linux kernel:
 4. In WireTAP Settings:
    - Create a **SocketCAN** profile
    - Enter the interface name (`can0`)
+   - Optionally set a bitrate, and WireTAP brings the interface up itself when the session starts, asking for your password
 
 ### Candlelight on Windows
 
-1. **Install WinUSB Driver** (if not auto-detected)
+1. **Install WinUSB Driver** (only if the device isn't listed in WireTAP; it normally installs automatically)
    - Download Zadig: https://zadig.akeo.ie/
    - Connect the CANable
    - Run Zadig
@@ -183,6 +183,7 @@ The gs_usb driver is built into the Linux kernel:
    - Create a **gs_usb** profile
    - Select the device from the dropdown
    - Set the bitrate
+   - Listen-only mode is on by default; turn it off to transmit
 
 ### Candlelight on macOS
 
@@ -193,6 +194,7 @@ WireTAP uses nusb for direct USB access on macOS:
    - Create a **gs_usb** profile
    - Select the device
    - Set the bitrate
+   - Listen-only mode is on by default; turn it off to transmit
 
 No additional driver installation required.
 
@@ -223,10 +225,10 @@ ip -details link show can0
 
 ### Check in WireTAP
 
-1. Create an appropriate profile (slcan or gs_usb)
+1. Create an appropriate profile (slcan, gs_usb or SocketCAN); the profile dialog checks the device and shows its firmware or features
 2. Open Discovery
-3. Select the profile
-4. Click Start
+3. Pick the profile in the data source picker
+4. Click **Connect**
 5. Status indicator should turn green
 
 ## Troubleshooting

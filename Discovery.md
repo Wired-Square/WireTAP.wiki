@@ -1,133 +1,172 @@
 # Discovery
 
-The Discovery panel is your primary tool for capturing and exploring raw CAN or serial data from any connected source.
+The Discovery panel is your primary tool for capturing and exploring raw CAN, serial or Modbus data from any connected source.
 
-<img width="812" height="828" alt="discovery-screenshot" src="https://github.com/user-attachments/assets/a6c31d57-a4d7-4509-8f4f-72196cd42603" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Wired-Square/WireTAP/main/docs/guide/images/discovery-dark.png">
+  <img alt="Discovery showing live CAN frames" src="https://raw.githubusercontent.com/Wired-Square/WireTAP/main/docs/guide/images/discovery.png">
+</picture>
 
 ## Overview
 
-Discovery captures frames in real-time from your configured IO source and displays them in a scrolling list. Each unique frame ID is tracked, making it easy to identify all message types present on your network.
+Discovery shows frames from its session in a paged table, filling the panel by default (rows per page is set to Auto). Each unique frame ID is tracked, making it easy to identify all message types present on your network. Everything the session receives is written to its capture, so the table, the frame picker, export and the analysis tools all cover the whole run since it started or was last cleared.
 
 ## Data Modes
 
 ### CAN Mode
 
-Captures standard CAN frames with:
+Shows CAN and CAN FD frames with:
 - **Frame ID** - Standard (11-bit) or Extended (29-bit) identifiers
-- **Data Length** - 0-8 bytes (or up to 64 bytes for CAN FD)
+- **Length** - 0-8 bytes, or up to 64 bytes for CAN FD
 - **Payload** - Raw data bytes displayed in hex
+- **Flags** - Remote requests (RTR) and CAN FD's BRS and ESI flags are marked
 - **Timestamp** - Capture time with microsecond precision
 
 ### Serial Mode
 
-Captures raw bytes from serial devices with configurable framing:
-- **SLIP encoding** - RFC 1055 Serial Line IP framing
+Shows raw bytes from serial devices in the **Raw Bytes** tab and lets you frame them in Discovery with the **Framing** button:
+- **SLIP** - RFC 1055 Serial Line IP framing
 - **Modbus RTU** - Standard Modbus framing with CRC
-- **Delimiter-based** - Custom byte delimiters
-- **Raw bytes** - No framing, capture everything
+- **Delimiter** - Custom byte delimiters
+- **None (Raw)** - No framing, the bytes as received
+
+Framed messages appear in the **Framed Bytes** tab, where you can set frame ID, source address and checksum extraction. Framing follows a live stream as bytes arrive. Click **Accept** to move the framed data into the frame view; **Undo framing acceptance** in the top bar reverses it.
+
+### Modbus
+
+A Modbus source's messages appear in a **Modbus** tab, shown by unit and function code (for example `1/0x03`). A Modbus session that polls has a switch in the top bar to pause and resume polling.
 
 ## Capture Workflow
 
-### 1. Select a Profile
+### 1. Select a Source
 
-Choose an IO profile from the dropdown at the top of the panel. Profiles are configured in [Settings](Settings#io-profiles).
+Click the session button at the left of the top bar to open the **Data Source** picker. Its **Sessions**, **Captures** and **Devices** tabs let you join a session another app already has open, open a stored capture, or connect to a device. Devices are configured in [Settings](Settings#io-profiles).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Wired-Square/WireTAP/main/docs/guide/images/source-picker-dark.png">
+  <img alt="The Data Source picker on its Devices tab" src="https://raw.githubusercontent.com/Wired-Square/WireTAP/main/docs/guide/images/source-picker.png">
+</picture>
 
 ### 2. Start Streaming
 
-Click **Start** to begin capturing frames. The status indicator shows connection state:
-- Green: Connected and receiving data
-- Yellow: Connected, no data
-- Red: Disconnected or error
+Choose **Connect** (or **Join**, **Load**) in the picker. The session starts on its own. The dot on the session button shows its state:
+- Green: Running
+- Amber: Paused
+- Grey: Stopped
+- Blue: Starting
+- Red: Error
 
 ### 3. Explore Frames
 
-As frames arrive, they appear in the main list. The **Unique Frames** counter shows how many distinct frame IDs have been seen.
+As frames arrive, they appear in the table. Click the session button to open the session menu, which shows the total frame count and how many distinct frame IDs have been seen.
 
-### 4. Stop and Analyze
+### 4. Stop and Analyse
 
-Click **Stop** to end streaming. The captured data remains in the buffer for analysis, export, or playback in the [Decoder](Decoder).
+Choose **Stop session** from the session menu to stop the source for every app on the session. The captured data stays available as a capture for review, export, replay or decoding in the [Decoder](Decoder). **Leave session** detaches only Discovery and leaves the others running.
 
 ## Interface Elements
 
 ### Toolbar
 
-| Button | Function |
+| Control | Function |
 |--------|----------|
-| **Start/Stop** | Begin or end frame capture |
-| **Clear** | Remove all captured frames from the buffer |
-| **Export** | Save frames to file (CSV, JSON, DBC, LOG, HEX, BIN) |
-| **Toolbox** | Open analysis tools |
+| **Session button** | Opens the session menu: change source, play/pause, speed, rename or pin the capture, clear, leave, stop or destroy the session |
+| **Frame picker** | Choose which frame IDs are shown, and save or load selection sets |
+| **Save** | Save the discovered frames as a boilerplate decoder (`.toml`) |
+| **Export** | Save frames or bytes to file (CSV, JSON, candump log, hex dump, binary) |
+| **Decoder Knowledge** | View what Discovery and its analysis tools have learnt about each frame |
+| **Tools** | Open the analysis and scanning tools |
+
+To clear captured frames, use **Clear capture and start fresh** in the session menu.
 
 ### Frame List
 
 Each row displays:
-- Frame ID (hex)
-- Data bytes (hex, space-separated)
+- Row number (#)
 - Timestamp
-- Selection checkbox (for filtering)
+- Frame ID
+- Bus (and Source, for serial frames with a source address)
+- Length
+- Data bytes (hex, space-separated), with an optional ASCII column
 
-Click a frame to select it. Use Shift+Click for range selection or Ctrl+Click for multi-select.
+Right-click the header to show or hide the #, Bus, ASCII and Source columns. Click a row to move the playback position to that frame on a capture. Press ⌘F (Ctrl+F) to find frames by ID or data, and use **Freeze display** to hold the table still while a stream runs.
+
+Right-click a frame for **Copy ID**, **Copy Data**, **Filter**, **Solo**, **Inspect**, **Send to Transmit**, **Add to Transmit queue**, **Replay frames**, **Dashboard** and **Add event here**.
 
 ### Selection Sets
 
 Group frames into named sets for filtering:
-1. Select frames in the list
-2. Click **Create Set** in the toolbar
-3. Name your selection set
-4. Use the set dropdown to filter the display
+1. Open the frame picker from the top bar
+2. Choose the frame IDs you want to see
+3. Click **Save selection set** and name it
+4. Load a saved set from the frame picker later
 
-Selection sets carry over to the Decoder for focused signal analysis.
+Frames you deselect move to the **Filtered** tab. Selection sets can also be loaded in the Decoder for focused signal analysis.
 
-## Analysis Tools (Toolbox)
+## Analysis Tools
 
-Access these tools via the **Toolbox** button:
-
-### Payload Change Analysis
-
-Identifies which bits change between consecutive frames with the same ID. Useful for:
-- Finding signal boundaries
-- Identifying counters and checksums
-- Detecting unused payload regions
-
-Results show a bit-level heatmap of changes.
+Open these with the **Tools** button. Results open as tabs beside the frame view.
 
 ### Frame Order Analysis
 
-Analyzes the temporal ordering of frames to identify:
-- Message sequences and patterns
-- Request-response pairs
-- Periodic vs. event-driven messages
+Analyses the timing and ordering of frames to identify:
+- Message sequences and patterns, and likely start IDs
+- Multiplexed frames and burst or request-response frames
+- Frames seen on more than one bus
+- Periodic frames, grouped by how often they repeat
+
+### Payload Change Analysis
+
+Profiles how each frame ID's bytes change across its messages. Useful for:
+- Finding signal boundaries
+- Identifying counters, sensors and static bytes
+- Spotting multiplexed frames and mirror frames (IDs that carry identical payloads)
+
+Results show each byte's role, multi-byte patterns with their inferred byte order, and notes per frame.
+
+### Checksum Discovery
+
+Works out what explains each frame ID's checksum byte: the built-in algorithms, sums with a constant offset, or a recovered CRC polynomial.
+
+### Serial and Modbus Tools
+
+- **Serial Framing Analysis** - Detect the framing protocol (SLIP, Modbus RTU, delimiters) in raw bytes
+- **Serial Payload Analysis** - Identify ID bytes and checksum positions in framed data
+- **Function Code Probe**, **Register Scan** and **Unit ID Scan** - Probe a Modbus device for the function codes it answers, the registers it serves and the unit IDs on the network, without a decoder. These open their own connection, so run them with no source selected
 
 ## Buffer Management
 
-### No-Limit Mode
+### Playback Speed
 
-By default, Discovery limits the buffer to prevent memory issues. Enable **No-Limit Mode** to capture high-speed streams without dropping frames.
+A recorded source, such as a capture or a WireTAP backend, plays back at the speed chosen under **Speed** in the session menu. A backend source can also be set to **No Limit**, which reads as fast as possible; switching away from No Limit clears the discovered frames. The **Discovery History Buffer** setting sets how many of a live stream's most recent frames Frame Order and Payload Changes analyse.
 
-### Buffer Transition
+### Captures
 
-When streaming stops, Discovery automatically transitions to buffer replay mode. The captured frames remain available for:
-- Scrolling through history
+When a session stops, its capture remains available for:
+- Scrolling through history and stepping through frames
 - Exporting to file
-- Sending to the Decoder
+- Opening in the Decoder or other apps
+
+With **Clear captures on start** on (the default), captures are cleared at the next launch unless you pin them with **Pin capture** in the session menu. A stored capture can be uploaded to a WireTAP backend from the **Captures** tab of the Data Source picker.
 
 ## Export Formats
 
 | Format | Extension | Use Case |
 |--------|-----------|----------|
-| CSV | `.csv` | Spreadsheet analysis, database import |
+| CSV | `.csv` | GVRET/SavvyCAN compatible; spreadsheet analysis |
 | JSON | `.json` | Programmatic processing |
-| DBC | `.dbc` | Import to other CAN tools |
-| LOG | `.log` | Text-based review |
-| HEX | `.hex` | Raw hex dump |
-| BIN | `.bin` | Binary data |
+| candump log | `.log` | Linux can-utils and other CAN tools |
+| Hex dump | `.hex` | Raw serial bytes with timestamps |
+| Binary | `.bin` | Raw serial bytes, no timestamps |
+
+Hex dump and binary are offered for raw serial bytes, as is a CSV of timestamp and byte value.
 
 ## Tips
 
 - Use Selection Sets to focus on specific message types before sending to the Decoder
-- Enable timestamps in Settings for precise timing analysis
+- Set **Display time as** in [Settings](Settings) to show timestamps, or deltas since the start or the last message
 - The Payload Change Analysis is excellent for reverse-engineering unknown protocols
-- Export to CSV for detailed analysis in spreadsheet software
+- Save a boilerplate decoder after running the analysis tools to start a catalog from what Discovery learnt
 
 ## See Also
 
